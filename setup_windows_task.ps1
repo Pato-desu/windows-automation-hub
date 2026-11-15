@@ -16,9 +16,9 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RunnerPy  = Join-Path $ScriptDir "runner.py"
 
 # Find python executable path
-$PythonExe = (Get-Command python -ErrorAction SilentlyContinue).Source
+$PythonExe = (Get-Command pythonw -ErrorAction SilentlyContinue).Source   # pythonw = no console window
 if (-not $PythonExe) {
-    $PythonExe = "python.exe"
+    $PythonExe = "pythonw.exe"
 }
 
 Write-Host "==========================================================" -ForegroundColor Cyan

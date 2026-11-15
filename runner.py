@@ -86,7 +86,8 @@ def execute_task(task: dict) -> bool:
             cmd,
             capture_output=True,
             text=True,
-            cwd=SCRIPT_DIR
+            cwd=SCRIPT_DIR,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
         )
         duration = time.time() - start_time
         

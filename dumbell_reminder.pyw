@@ -1,5 +1,7 @@
 import pygetwindow as gw
 import time
+import ctypes
+import sys
 import tkinter as tk
 from tkinter import messagebox
 
@@ -25,7 +27,15 @@ def is_watching():
     except:
         return False
 
+def already_running():
+    # Named mutex: a second copy (e.g. two startup shortcuts) exits immediately.
+    global _mutex
+    _mutex = ctypes.windll.kernel32.CreateMutexW(None, False, "Local\DumbbellReminderSingleInstance")
+    return ctypes.windll.kernel32.GetLastError() == 183  # ERROR_ALREADY_EXISTS
+
 def main():
+    if already_running():
+        sys.exit(0)
     active_watch_time = 0
 
     while True:

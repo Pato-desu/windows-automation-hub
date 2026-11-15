@@ -17,9 +17,9 @@ $TaskName = "OBS_Restore_On_Wake"
 $LogPath = Join-Path $ScriptDir "logs\automation.log"
 
 # Locate python executable
-$PythonExe = (Get-Command python -ErrorAction SilentlyContinue).Source
+$PythonExe = (Get-Command pythonw -ErrorAction SilentlyContinue).Source   # pythonw = no console window
 if (-not $PythonExe) {
-    $PythonExe = "python.exe"
+    $PythonExe = "pythonw.exe"
 }
 
 # --- Main Form ---
