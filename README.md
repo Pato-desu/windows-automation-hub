@@ -15,7 +15,7 @@ The hub includes dedicated GUI dialogs for each automation that can be pinned di
 | **Dumbbell Reminder** | `dumbell_ui.ps1` | Start/stop background monitor, toggle Windows Startup, and test alerts. |
 | **OBS Wake Manager** | `obs_wake_ui.ps1` | Register/fix Task Scheduler wake trigger, test OBS restoration now. |
 | **Google Drive Backup** | `gdrive_backup_ui.ps1` | Start/stop/dry-run an rclone Drive backup, view status, optional nightly schedule. |
-| **Hermes Drive Backup** | `tasks/hermes_drive_backup.py` | Nightly upload of a Hermes backup (chats, config, memories; no attachments) to Drive. |
+| **Hermes Drive Backup** | `tasks/hermes_drive_backup.py` | Nightly upload of a Hermes backup (chats, config, memories; no attachments) to Drive. Has a card in the dashboard with Run now and View log. |
 
 ### Google Drive Backup
 Runs `rclone sync gdrive: <Dest> --backup-dir <ArchiveRoot>\<timestamp>`: the backup mirrors Drive, and anything deleted or replaced is moved to a dated archive folder (pruned after `KeepDays`). `rclone.exe` is auto-detected from the `rclone-*` folder in this directory (gitignored); your Drive login stays in `%APPDATA%
