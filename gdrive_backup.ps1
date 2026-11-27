@@ -47,6 +47,7 @@ $rcloneArgs = @(
     "--drive-export-formats", $cfg.ExportFormats,
     "--drive-acknowledge-abuse",
     "--tpslimit", $cfg.TpsLimit,
+    "--retries", 5, "--retries-sleep", "30s", "--low-level-retries", 20,
     "--log-file", $LogPath, "--log-level", "INFO", "--stats", "30s"
 )
 if ($DryRun) { $rcloneArgs += "--dry-run" }

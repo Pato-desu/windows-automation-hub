@@ -16,7 +16,7 @@ function Get-BackupConfig {
         ArchiveRoot         = "Z:\Google Drive Archive"   # deleted/replaced files are moved to a dated subfolder here
         KeepDays            = 90                          # dated archive folders older than this are removed after a successful run
         ExportFormats       = "docx,xlsx,pptx"
-        TpsLimit            = 8
+        TpsLimit            = 4
         WaitForDriveSeconds = 120
     }
     if (Test-Path $ConfigPath) {
