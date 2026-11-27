@@ -13,7 +13,7 @@ The hub includes dedicated GUI dialogs for each automation that can be pinned di
 | **Automation Hub Dashboard** | `automation_hub_ui.ps1` | Central dashboard launching all tools and managing shortcuts. |
 | **Power Timer** | `power_timer.ps1` | Set PC to sleep or shut down in X minutes with live countdown & cancel. |
 | **Dumbbell Reminder** | `dumbell_ui.ps1` | Start/stop background monitor, toggle Windows Startup, and test alerts. |
-| **OBS Wake Manager** | `obs_wake_ui.ps1` | Register/fix Task Scheduler wake trigger, test OBS restoration now. |
+| **OBS Wake Manager** | `obs_wake_ui.ps1` | Register/fix Task Scheduler wake trigger, test OBS restoration now. On wake it also reopens ShareX and Wispr Flow if they are not running. |
 | **Google Drive Backup** | `gdrive_backup_ui.ps1` | Start/stop/dry-run an rclone Drive backup, view status, optional nightly schedule. |
 | **Hermes Drive Backup** | `tasks/hermes_drive_backup.py` | Nightly upload of a Hermes backup (chats, config, memories; no attachments) to Drive. Has a card in the dashboard with Run now and View log. |
 

@@ -86,5 +86,51 @@ def restore_and_maximize_obs():
             log(f"ERROR: OBS executable not found at '{OBS_PATH}'.")
             return False
 
+NO_WINDOW = 0x08000000  # CREATE_NO_WINDOW
+
+# Companion apps to reopen after wake if they were closed (e.g. to free resources for games).
+# Wispr Flow is a Squirrel app (versioned app-x.y.z folder), so it is started through Update.exe.
+_LOCALAPPDATA = os.environ.get("LOCALAPPDATA", "")
+COMPANION_APPS = [
+    {
+        "name": "ShareX",
+        "process": "ShareX.exe",
+        "cmd": [r"C:\Program Files\ShareX\ShareX.exe", "-silent"],
+    },
+    {
+        "name": "Wispr Flow",
+        "process": "Wispr Flow.exe",
+        "cmd": [os.path.join(_LOCALAPPDATA, "WisprFlow", "Update.exe"),
+                "--processStart", "Wispr Flow.exe"],
+    },
+]
+
+def is_process_running(image_name):
+    try:
+        out = subprocess.run(
+            ["tasklist", "/FI", f"IMAGENAME eq {image_name}", "/NH"],
+            capture_output=True, text=True, creationflags=NO_WINDOW, timeout=15,
+        ).stdout
+        return image_name.lower() in out.lower()
+    except Exception as e:
+        log(f"Could not check process {image_name}: {e}")
+        return True  # assume running so we never double-launch on a failed check
+
+def ensure_companion_apps():
+    for app in COMPANION_APPS:
+        if is_process_running(app["process"]):
+            log(f"{app['name']} already running.")
+            continue
+        exe = app["cmd"][0]
+        if not os.path.exists(exe):
+            log(f"ERROR: {app['name']} executable not found at '{exe}'.")
+            continue
+        try:
+            subprocess.Popen(app["cmd"], cwd=os.path.dirname(exe), creationflags=NO_WINDOW)
+            log(f"{app['name']} was not running. Launched it.")
+        except Exception as e:
+            log(f"ERROR launching {app['name']}: {e}")
+
 if __name__ == "__main__":
     restore_and_maximize_obs()
+    ensure_companion_apps()
