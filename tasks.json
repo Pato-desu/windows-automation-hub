@@ -10,6 +10,18 @@
         "type": "always",
         "cooldown_seconds": 10
       }
+    },
+    {
+      "id": "hermes_drive_backup",
+      "name": "Back up Hermes to Google Drive (no attachments)",
+      "enabled": true,
+      "script": "tasks/hermes_drive_backup.py",
+      "type": "python",
+      "condition": {
+        "type": "interval",
+        "seconds": 86400,
+        "cooldown_seconds": 3600
+      }
     }
   ]
 }

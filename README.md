@@ -15,9 +15,15 @@ The hub includes dedicated GUI dialogs for each automation that can be pinned di
 | **Dumbbell Reminder** | `dumbell_ui.ps1` | Start/stop background monitor, toggle Windows Startup, and test alerts. |
 | **OBS Wake Manager** | `obs_wake_ui.ps1` | Register/fix Task Scheduler wake trigger, test OBS restoration now. |
 | **Google Drive Backup** | `gdrive_backup_ui.ps1` | Start/stop/dry-run an rclone Drive backup, view status, optional nightly schedule. |
+| **Hermes Drive Backup** | `tasks/hermes_drive_backup.py` | Nightly upload of a Hermes backup (chats, config, memories; no attachments) to Drive. |
 
 ### Google Drive Backup
-Runs `rclone sync gdrive: <Dest> --backup-dir <ArchiveRoot>\<timestamp>`: the backup mirrors Drive, and anything deleted or replaced is moved to a dated archive folder (pruned after `KeepDays`). `rclone.exe` is auto-detected from the `rclone-*` folder in this directory (gitignored); your Drive login stays in `%APPDATA%cloneclone.conf`. Defaults (destination `Z:\Google Drive Backup`, archive `Z:\Google Drive Archive`, 90 days) are in `gdrive_backup_common.ps1` and can be overridden with an untracked `gdrive_backup_config.json`, e.g. `{ "Dest": "D:\Backup" }`. Malware-flagged files that Google refuses to download are reported as a warning, not a failure.
+Runs `rclone sync gdrive: <Dest> --backup-dir <ArchiveRoot>\<timestamp>`: the backup mirrors Drive, and anything deleted or replaced is moved to a dated archive folder (pruned after `KeepDays`). `rclone.exe` is auto-detected from the `rclone-*` folder in this directory (gitignored); your Drive login stays in `%APPDATA%
+clone
+clone.conf`. Defaults (destination `Z:\Google Drive Backup`, archive `Z:\Google Drive Archive`, 90 days) are in `gdrive_backup_common.ps1` and can be overridden with an untracked `gdrive_backup_config.json`, e.g. `{ "Dest": "D:\Backup" }`. Malware-flagged files that Google refuses to download are reported as a warning, not a failure.
+
+### Hermes Drive Backup
+The opposite direction of the tool above: it pushes a backup of the Hermes agent to your Drive. `setup_hermes_backup_task.ps1` registers the Task Scheduler job `Hermes_Drive_Backup` (daily 04:00, runs late if the PC was off). Each run does a full `hermes backup`, removes `attachments/` from the zip, uploads it to the private Drive folder `Hermes Backups` and keeps the newest 7 (older ones go to the Drive trash). It reuses the Drive login Hermes already stores in `%LOCALAPPDATA%\hermes\google_token.json`, so nothing secret lives in this repo. The zip contains Hermes API keys, so keep that Drive folder private. Log: `logs/hermes_drive_backup.log`. Run it now with `python runner.py --run hermes_drive_backup`; restore on a new PC with `hermes import <zip>`.
 
 ### Pinning Tools to Windows Start
 Run `create_all_shortcuts.ps1` (or right-click -> *Run with PowerShell*). It creates shortcuts with native Windows icons in this directory, on your Desktop, and in your Start Menu. Right-click any shortcut and select **Pin to Start**.
