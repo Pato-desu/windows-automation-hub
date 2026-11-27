@@ -15,7 +15,7 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 # --- Main Form ---
 $form = New-Object System.Windows.Forms.Form
 $form.Text = "Windows Automation Hub"
-$form.Size = New-Object System.Drawing.Size(460, 740)
+$form.Size = New-Object System.Drawing.Size(460, 860)
 $form.StartPosition = "CenterScreen"
 $form.FormBorderStyle = "FixedDialog"
 $form.MaximizeBox = $false
@@ -206,6 +206,69 @@ $btnLog5.Size = New-Object System.Drawing.Size(105, 34)
 $btnLog5.Add_Click({ Update-HermesCard; if (Test-Path $hermesLog) { Start-Process notepad.exe $hermesLog } })
 $card5.Controls.Add($btnLog5)
 
+# --- Card 6: Spicetify / Vencord repair ---
+$card6 = New-Object System.Windows.Forms.GroupBox
+$card6.Text = "Spicetify & Vencord Repair"
+$card6.Font = $fontSection
+$card6.Location = New-Object System.Drawing.Point(20, 610)
+$card6.Size = New-Object System.Drawing.Size(400, 110)
+$form.Controls.Add($card6)
+
+$lblC6 = New-Object System.Windows.Forms.Label
+$lblC6.Font = $fontSmall
+$lblC6.ForeColor = [System.Drawing.Color]::FromArgb(71, 85, 105)
+$lblC6.Text = "Manual only. Reinstalls or re-applies the mod if you uninstalled it or an update removed it."
+$lblC6.Location = New-Object System.Drawing.Point(15, 22)
+$lblC6.Size = New-Object System.Drawing.Size(365, 34)
+$card6.Controls.Add($lblC6)
+
+$script:repairProc = $null
+$script:repairName = ""
+$script:repairLog = ""
+$repairTimer = New-Object System.Windows.Forms.Timer
+$repairTimer.Interval = 1500
+$repairTimer.Add_Tick({
+    if ($script:repairProc -and $script:repairProc.HasExited) {
+        $repairTimer.Stop()
+        $last = if (Test-Path $script:repairLog) { Get-Content $script:repairLog -Tail 1 } else { "" }
+        $res = if ($script:repairProc.ExitCode -eq 0) { "finished" } else { "FAILED" }
+        $lblC6.Text = "$($script:repairName) $res.`n$last"
+        $btnFixSpice.Enabled = $true; $btnFixVenc.Enabled = $true
+    }
+})
+function Start-Repair([string]$name, [string]$script, [string]$logName) {
+    $py = (Get-Command pythonw -ErrorAction SilentlyContinue).Source
+    if (-not $py) { $lblC6.Text = "pythonw not found in PATH."; return }
+    $script:repairName = $name
+    $script:repairLog = Join-Path $ScriptDir "logs\$logName"
+    $lblC6.Text = "Fixing $name, this can take a minute..."
+    $btnFixSpice.Enabled = $false; $btnFixVenc.Enabled = $false
+    $script:repairProc = Start-Process $py -ArgumentList "`"$(Join-Path $ScriptDir $script)`"" -WorkingDirectory $ScriptDir -PassThru
+    $repairTimer.Start()
+}
+
+$btnFixSpice = New-Object System.Windows.Forms.Button
+$btnFixSpice.Text = "Fix Spicetify"
+$btnFixSpice.Font = $fontBold
+$btnFixSpice.BackColor = [System.Drawing.Color]::FromArgb(37, 99, 235)
+$btnFixSpice.ForeColor = [System.Drawing.Color]::White
+$btnFixSpice.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
+$btnFixSpice.Location = New-Object System.Drawing.Point(15, 62)
+$btnFixSpice.Size = New-Object System.Drawing.Size(175, 36)
+$btnFixSpice.Add_Click({ Start-Repair "Spicetify" "tasks\spicetify_reinstall.py" "spicetify_reinstall.log" })
+$card6.Controls.Add($btnFixSpice)
+
+$btnFixVenc = New-Object System.Windows.Forms.Button
+$btnFixVenc.Text = "Fix Vencord"
+$btnFixVenc.Font = $fontBold
+$btnFixVenc.BackColor = [System.Drawing.Color]::FromArgb(37, 99, 235)
+$btnFixVenc.ForeColor = [System.Drawing.Color]::White
+$btnFixVenc.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
+$btnFixVenc.Location = New-Object System.Drawing.Point(205, 62)
+$btnFixVenc.Size = New-Object System.Drawing.Size(175, 36)
+$btnFixVenc.Add_Click({ Start-Repair "Vencord" "tasks\vencord_reinstall.py" "vencord_reinstall.log" })
+$card6.Controls.Add($btnFixVenc)
+
 # --- Bottom Bar: Shortcut Creator ---
 $btnShortcuts = New-Object System.Windows.Forms.Button
 $btnShortcuts.Text = "Install / Update All Shortcuts (Desktop & Start Menu)"
@@ -213,7 +276,7 @@ $btnShortcuts.Font = $fontRegular
 $btnShortcuts.BackColor = [System.Drawing.Color]::FromArgb(241, 245, 249)
 $btnShortcuts.ForeColor = [System.Drawing.Color]::FromArgb(30, 41, 59)
 $btnShortcuts.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
-$btnShortcuts.Location = New-Object System.Drawing.Point(20, 615)
+$btnShortcuts.Location = New-Object System.Drawing.Point(20, 735)
 $btnShortcuts.Size = New-Object System.Drawing.Size(400, 38)
 $btnShortcuts.Add_Click({
     $p = Join-Path $ScriptDir "create_all_shortcuts.ps1"

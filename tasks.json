@@ -22,6 +22,26 @@
         "seconds": 86400,
         "cooldown_seconds": 3600
       }
+    },
+    {
+      "id": "spicetify_reinstall",
+      "name": "Reinstall / repair Spicetify (manual, dashboard button)",
+      "enabled": false,
+      "script": "tasks/spicetify_reinstall.py",
+      "type": "python",
+      "condition": {
+        "type": "always"
+      }
+    },
+    {
+      "id": "vencord_reinstall",
+      "name": "Reinstall / repair Vencord (manual, dashboard button)",
+      "enabled": false,
+      "script": "tasks/vencord_reinstall.py",
+      "type": "python",
+      "condition": {
+        "type": "always"
+      }
     }
   ]
 }
